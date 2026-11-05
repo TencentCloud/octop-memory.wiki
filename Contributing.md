@@ -4,7 +4,7 @@
 
 ## Start a focused change
 
-Read the repository's [AGENTS.md](https://github.com/TencentCloud/octop-memory/blob/main/AGENTS.md) and [CONTRIBUTING.md](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md) before editing. They govern contributions. [Draft PR #40](https://github.com/TencentCloud/octop-memory/pull/40) provides the proposed consolidated English versions; a Wiki explanation does not merge or override a repository policy.
+Read the repository's [AGENTS.md](https://github.com/TencentCloud/octop-memory/blob/main/AGENTS.md) and [CONTRIBUTING.md](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md) before editing. They govern contributions. [PR #40](https://github.com/TencentCloud/octop-memory/pull/40) merged the consolidated English versions into develop; consult the target branch for development rules. A Wiki explanation does not override repository policy.
 
 Use Python 3.12+, SQLite with FTS5, and uv:
 
@@ -18,7 +18,7 @@ make install-hooks
 make all
 ```
 
-Use `fix/*` for fixes. Feature/fix PRs target `develop`; `main` is the production/release branch. `make all` runs formatting, lint, strict mypy, and pytest, and formatting may rewrite files. The pre-commit hook runs the gate.
+Use `fix/*` for fixes. Use English PR titles by default unless another language was explicitly requested. Feature/fix PRs target `develop`; `main` is the production/release branch. `make all` runs formatting, lint, strict mypy, and pytest, and formatting may rewrite files. The pre-commit hook runs the gate.
 
 Before implementation, describe the actual/expected behavior or user scenario, scope, compatibility, minimal reproduction, and acceptance criteria in the Issue/PR. Identify the primary repository using the [ownership guide](Architecture), inspect actual callers, and preserve unrelated worktree changes.
 
@@ -56,15 +56,15 @@ Routine wording, links, styling, or build maintenance does not need a new ADR or
 
 ## Documentation languages and Wiki updates
 
-The agreed language plan in PR #40 keeps **AGENTS.md, CONTRIBUTING.md, and docs/agent/ in English**, and **README/integration guides in English and Chinese**. Maintain technical identifiers, examples, defaults, and warnings consistently across language pairs.
+The repository keeps **AGENTS.md, CONTRIBUTING.md, and docs/agent/ in English**, and **README/integration guides in English and Chinese**. Maintain technical identifiers, examples, defaults, and limitations consistently across language pairs. PR #40 is merged into develop.
 
-This Wiki holds bilingual onboarding and explanatory guides. After a relevant merge or release:
+Whenever `docs/` changes issue descriptions, status, known risks, or development plans, synchronize the corresponding GitHub Wiki pages in the same work session:
 
-1. Read the merged code and versioned documents; identify affected Wiki pages.
+1. Read the changed versioned documents and actual Issue/PR state; identify affected Wiki pages, including [Development status](Development-Status).
 2. Update both language versions together, including examples and capability limits.
-3. Verify navigation, sources, and the displayed baseline. Replace draft-preview links with merged document links when those documents exist on the intended branch.
-4. Describe the source PR/release in the Wiki commit. There is no automatic synchronization job; do not claim per-commit live updates.
+3. Distinguish proposed, merged, and released behavior. Link the source PR/revision for pending work; update the released baseline only after a release.
+4. Verify navigation, sources, and state; name the source PR/revision in the Wiki commit and report any synchronization blocked by access.
 
-Wiki edits publish directly and have their own Git history; they are separate from repository PR #40. Do not use the Wiki to introduce unreviewed API promises. Keep credentials, real memory records, database/WAL files, exports, and personal operations details out of public documentation. Report vulnerabilities through [SECURITY.md](https://github.com/TencentCloud/octop-memory/blob/main/SECURITY.md).
+There is no automatic synchronization job. Wiki edits publish directly with their own Git history, separately from code PRs. Keep credentials, real memory records, database/WAL files, exports, and personal operations details out of public documentation. Report vulnerabilities through [SECURITY.md](https://github.com/TencentCloud/octop-memory/blob/main/SECURITY.md).
 
-Sources: [published contribution rules](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md), [English AGENTS preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/AGENTS.md), [English contribution preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/CONTRIBUTING.md), and [test-matrix preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/agent/TEST_MATRIX.md). Runtime baseline: v1.0.3; documentation consolidation remains Draft PR #40.
+Sources: [develop AGENTS](https://github.com/TencentCloud/octop-memory/blob/develop/AGENTS.md), [contribution guide](https://github.com/TencentCloud/octop-memory/blob/develop/CONTRIBUTING.md), [test matrix](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/TEST_MATRIX.md), and [PR #41 policy update](https://github.com/TencentCloud/octop-memory/pull/41). Runtime baseline: v1.0.3; see [Development status](Development-Status) for pending changes.

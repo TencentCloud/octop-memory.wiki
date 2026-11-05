@@ -4,7 +4,7 @@
 
 ## 开始一次范围明确的修改
 
-修改前阅读仓库的 [AGENTS.md](https://github.com/TencentCloud/octop-memory/blob/main/AGENTS.md) 与 [CONTRIBUTING.md](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md)，贡献规则以仓库文件为准。[Draft PR #40](https://github.com/TencentCloud/octop-memory/pull/40) 提供拟合入的英文整理版；Wiki 说明不代表该 PR 已合入，也不会覆盖仓库规则。
+修改前阅读仓库的 [AGENTS.md](https://github.com/TencentCloud/octop-memory/blob/main/AGENTS.md) 与 [CONTRIBUTING.md](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md)，贡献规则以仓库文件为准。[PR #40](https://github.com/TencentCloud/octop-memory/pull/40) 已将英文整理版合入 develop；开发规则应核对目标分支，Wiki 说明不会覆盖仓库规则。
 
 需要 Python 3.12+、支持 FTS5 的 SQLite 和 uv：
 
@@ -18,7 +18,7 @@ make install-hooks
 make all
 ```
 
-修复使用 `fix/*`。功能／修复 PR 以 `develop` 为目标；`main` 用于生产发布。`make all` 包含格式化、lint、严格 mypy 和 pytest，格式化可能改写文件；pre-commit hook 会运行这套检查。
+修复使用 `fix/*`。PR 默认使用英文标题，除非明确要求其他语言。功能／修复 PR 以 `develop` 为目标；`main` 用于生产发布。`make all` 包含格式化、lint、严格 mypy 和 pytest，格式化可能改写文件；pre-commit hook 会运行这套检查。
 
 实现前，在 Issue/PR 中写清实际／预期行为或用户场景、范围、兼容性、最小复现和验收标准。根据[职责指南](Architecture-zh)判断主仓，检查真实调用方，保留工作区已有的无关改动。
 
@@ -56,15 +56,15 @@ memory 测试全绿不等于跨仓验收。记录实际加载的包版本／源�
 
 ## 文档语言与 Wiki 更新
 
-PR #40 中已商定的语言方案是：**AGENTS.md、CONTRIBUTING.md 与 docs/agent/ 使用英文**，**README 与集成指南保留中英文**。双语技术标识、示例、默认值和注意事项保持一致。
+仓库保持 **AGENTS.md、CONTRIBUTING.md 与 docs/agent/ 使用英文**，**README 与集成指南保留中英文**。双语技术标识、示例、默认值和能力限制保持一致。PR #40 已合入 develop。
 
-Wiki 提供双语入门与原理导读。相关代码合入或版本发布后：
+每次 `docs/` 更新问题描述、进度、已知风险或开发计划，都应在同一轮工作中同步对应 GitHub Wiki 页面：
 
-1. 阅读已合入代码及版本化文档，确定受影响的 Wiki 页面。
+1. 阅读修改后的版本化文档和实际 Issue／PR 状态，确定受影响的 Wiki 页面，包括[开发状态](Development-Status-zh)。
 2. 同步更新中英文，包括示例和能力限制。
-3. 核对导航、来源与标注的基线。预览文档在目标分支合入后，将预览链接替换为正式文档链接。
-4. Wiki commit 中写明依据的 PR／版本。目前没有自动同步任务，不宣称每次提交都会实时更新。
+3. 区分拟议、已合并和已发布行为。待合入内容引用来源 PR／revision；版本发布后才更新已发布基线。
+4. 核对导航、来源和状态；Wiki commit 中写明来源 PR／revision，如访问权限阻止同步，则报告具体待同步页面。
 
-Wiki 编辑直接发布，有独立 Git 历史，与仓库 PR #40 分开。不要用 Wiki 引入未审核的 API 承诺。凭据、真实记忆、数据库／WAL、导出包和个人运维细节不得放入公开文档；漏洞通过 [SECURITY.md](https://github.com/TencentCloud/octop-memory/blob/main/SECURITY.md) 指定渠道报告。
+目前没有自动同步任务。Wiki 编辑直接发布，有独立 Git 历史，与代码 PR 分开。凭据、真实记忆、数据库／WAL、导出包和个人运维细节不得放入公开文档；漏洞通过 [SECURITY.md](https://github.com/TencentCloud/octop-memory/blob/main/SECURITY.md) 指定渠道报告。
 
-依据：[已发布贡献规则](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md)、[英文 AGENTS 预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/AGENTS.md)、[英文贡献指南预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/CONTRIBUTING.md)及[测试矩阵预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/agent/TEST_MATRIX.md)。运行时依据为 v1.0.3；文档整理仍在 Draft PR #40。
+依据：[develop AGENTS](https://github.com/TencentCloud/octop-memory/blob/develop/AGENTS.md)、[贡献指南](https://github.com/TencentCloud/octop-memory/blob/develop/CONTRIBUTING.md)、[测试矩阵](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/TEST_MATRIX.md)与 [PR #41 约定更新](https://github.com/TencentCloud/octop-memory/pull/41)。运行时基线为 v1.0.3；待合入改动见[开发状态](Development-Status-zh)。

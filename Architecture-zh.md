@@ -52,6 +52,12 @@ RawEvent ──extraction──→ Candidate ──promotion──→ AtomCard �
 
 `MemoryService` 与 JSON-RPC `Bridge` 共用 application 编排。pipeline/storage/domain 不能依赖 adapters，后端 SQL 留在 storage。`MemoryService.recall()` 还会直接调用 prompt pipeline，因此工具搜索配置与提示词召回配置需要分别核对。
 
+## 召回策略与待合入工作
+
+已发布的 v1.0.3 pipeline 可能回退召回原始对话。[PR #41](https://github.com/TencentCloud/octop-memory/pull/41) 当前目标为 develop，尚未合并；拟将自动注入限制为 Atom，不再回退 raw／页面摘要，主动工具继续多源搜索。可选向量命中也仍返回 Atom，不增加模型调用或删除历史记录。
+
+相关性准入、独立长期价值判断和负例评测仍是待办。来源限制不会解决已有 Atom 的低价值或跨主题问题。验收与发布边界见[开发状态](Development-Status-zh)。
+
 ## 共建时必须守住的契约
 
 - Runtime 增量提炼把 Candidate 与持久化游标放在同一事务，成功后才更新内存进度；晋升、页面再生与 Episode 阶段有各自结果。底层 extractor 的失败语义不同。
@@ -64,4 +70,4 @@ RawEvent ──extraction──→ Candidate ──promotion──→ AtomCard �
 
 真实 Chroma/Qdrant 集成尚未验证。PostgreSQL GC 有既存能力缺口；SQLite checkpoint 去重／裁剪明确拒绝 PostgreSQL。Hermes 当前构造 SQLite，只采集而不自动提炼；关闭流程不能保证所有慢任务完成，也不关闭记忆后端。宿主文件索引生成快照，不代表语义审核完成。使用这些能力前，应查看对应版本的风险记录。
 
-依据：[v1.0.3 代码](https://github.com/TencentCloud/octop-memory/tree/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory)、[已发布项目地图](https://github.com/TencentCloud/octop-memory/blob/main/docs/agent/PROJECT_MAP.md)、[项目地图预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/agent/PROJECT_MAP.md)及[风险记录预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/agent/KNOWN_RISKS.md)。英文职责与文档整理仍在 [Draft PR #40](https://github.com/TencentCloud/octop-memory/pull/40)；跨仓修改应核对实际消费版本。
+依据：[v1.0.3 代码](https://github.com/TencentCloud/octop-memory/tree/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory)、[develop 项目地图](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/PROJECT_MAP.md)、[待合入召回风险记录](https://github.com/TencentCloud/octop-memory/blob/fix/atom-only-auto-recall/docs/agent/KNOWN_RISKS.md)与 [PR #41](https://github.com/TencentCloud/octop-memory/pull/41)。PR #40 已将文档合入 develop；运行时行为应核对实际消费版本。

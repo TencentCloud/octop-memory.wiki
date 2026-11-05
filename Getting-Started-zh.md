@@ -44,7 +44,7 @@ print(result.rendered)
 
 OpenClaw 在 hook、提炼开关和 `llm.endpoint` 均配置后，可以在采集后触发提炼。当前 Hermes provider 的 `sync_turn()` 只采集原始事件，不调用提炼；Hermes 的 `profile` 也不会展开 OpenClaw 的 TypeScript profile 默认策略。
 
-详细命令、配置字段、排障与更名迁移见[当前已发布的集成指南](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations.md)。[Draft PR #40](https://github.com/TencentCloud/octop-memory/pull/40) 提供重新整理的[中文集成指南预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/integrations_CN.md)与对应英文版；合入前均按预览使用。
+详细命令、配置字段、排障与更名迁移见 develop 分支的[中文集成指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md)与[英文版](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md)。PR #40 已将这些指南合入 develop；已安装版本应核对对应版本文档。[开发状态](Development-Status-zh)区分待合入的召回改动与已发布行为。
 
 ## 存储与可选能力
 
@@ -66,4 +66,4 @@ Chroma/Qdrant 适配器是可选索引，不能代替 SQLite/PostgreSQL；当前
 
 使用合成测试对话，核对实际配置的 namespace 与数据库。依次验证采集、提炼及 Candidate/Atom 结果、工具搜索与读取，以及模型提示词中是否实际注入记忆。doctor/probe 成功或搜索命中，不能单独证明 Agent 已经获得记忆。
 
-依据：[已发布中文 README](https://github.com/TencentCloud/octop-memory/blob/main/README_CN.md)、[公开 API 示例](https://github.com/TencentCloud/octop-memory/blob/main/examples/basic_usage.py)、[Service](https://github.com/TencentCloud/octop-memory/blob/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory/service.py)及[集成指南预览](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/integrations_CN.md)。运行时依据为 v1.0.3；预览文档尚未合入正式版本。
+依据：[已发布中文 README](https://github.com/TencentCloud/octop-memory/blob/main/README_CN.md)、[公开 API 示例](https://github.com/TencentCloud/octop-memory/blob/main/examples/basic_usage.py)、[v1.0.3 Service](https://github.com/TencentCloud/octop-memory/blob/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory/service.py)及 [develop 集成指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md)。运行时基线为 v1.0.3；PR #40 已合入 develop，PR #41 仍待合入。

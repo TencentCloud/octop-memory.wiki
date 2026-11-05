@@ -52,6 +52,12 @@ RawEvent ──extraction──→ Candidate ──promotion──→ AtomCard �
 
 `MemoryService` and the JSON-RPC `Bridge` share application orchestration. Pipeline/storage/domain must not depend on adapters, and backend SQL belongs in storage. `MemoryService.recall()` also calls the prompt pipeline directly: tool-search configuration and prompt-recall configuration must be checked separately.
 
+## Recall policy and pending work
+
+The released v1.0.3 pipeline can fall back to raw conversations. [PR #41](https://github.com/TencentCloud/octop-memory/pull/41), currently open against develop, proposes Atom-only automatic injection with no raw/page fallback; explicit tools retain multi-source search. Optional vector hits still resolve to canonical atoms. It adds no model call or historical deletion.
+
+Relevance admission, independent durable-value checks, and negative-query evaluation remain planned work. Existing low-value or off-topic atoms are not solved by source restriction. See [Development status](Development-Status) for acceptance and release boundaries.
+
 ## Contracts to preserve
 
 - Runtime incremental extraction persists Candidates and the durable cursor atomically, then advances in-memory progress. Promotion, page regeneration, and Episode stages have separate outcomes. Lower-level extractor failure semantics are different.
@@ -64,4 +70,4 @@ RawEvent ──extraction──→ Candidate ──promotion──→ AtomCard �
 
 Real Chroma/Qdrant integration remains unverified. PostgreSQL GC has an existing capability gap; SQLite checkpoint deduplication/pruning explicitly rejects PostgreSQL. Hermes currently constructs SQLite and captures without automatic extraction; its shutdown does not guarantee completion of all slow work or close the memory backend. Host-file indexing produces snapshots, not completed semantic review. See the versioned risk register before depending on these behaviors.
 
-Sources: [v1.0.3 code](https://github.com/TencentCloud/octop-memory/tree/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory), [published project map](https://github.com/TencentCloud/octop-memory/blob/main/docs/agent/PROJECT_MAP.md), [project-map preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/agent/PROJECT_MAP.md), and [risk-register preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/agent/KNOWN_RISKS.md). The English ownership/documentation consolidation is under [Draft PR #40](https://github.com/TencentCloud/octop-memory/pull/40); consult the actual consuming revisions for cross-repository work.
+Sources: [v1.0.3 code](https://github.com/TencentCloud/octop-memory/tree/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory), [develop project map](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/PROJECT_MAP.md), [pending recall risk register](https://github.com/TencentCloud/octop-memory/blob/fix/atom-only-auto-recall/docs/agent/KNOWN_RISKS.md), and [PR #41](https://github.com/TencentCloud/octop-memory/pull/41). PR #40 merged documentation into develop; consult actual consuming revisions for runtime behavior.

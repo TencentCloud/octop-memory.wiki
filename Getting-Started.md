@@ -44,7 +44,7 @@ Installing a model dependency does not start extraction. Configure a usable LLM 
 
 OpenClaw can extract after capture when its hook, extraction switch, and `llm.endpoint` are configured. The current Hermes provider's `sync_turn()` captures raw events only; it does not invoke extraction. Hermes' `profile` does not expand OpenClaw's TypeScript profile defaults.
 
-For commands, supported fields, troubleshooting, and rename migration, use the [English integration guide preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/integrations.md) in [Draft PR #40](https://github.com/TencentCloud/octop-memory/pull/40). The [currently released integration guide](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations.md) is in Chinese.
+For commands, supported fields, troubleshooting, and rename migration, use the develop integration guides: [English](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md) and [中文](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md). PR #40 merged these guides into develop; use version-matched documentation for an installed release. [Development status](Development-Status) distinguishes pending recall changes from released behavior.
 
 ## Storage and optional capabilities
 
@@ -66,4 +66,4 @@ Portable `.hmpkg` packages contain memory data. Keep them and runtime databases 
 
 Use synthetic conversation data and the exact configured namespace/database. Verify capture first, then extraction and Candidate/Atom results, tool search/read, and actual prompt injection. A successful doctor/probe or a search hit alone does not prove that an agent received the memory.
 
-Sources: [released README](https://github.com/TencentCloud/octop-memory/blob/main/README.md), [public API example](https://github.com/TencentCloud/octop-memory/blob/main/examples/basic_usage.py), [Service](https://github.com/TencentCloud/octop-memory/blob/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory/service.py), and [integration preview](https://github.com/TencentCloud/octop-memory/blob/376adaa65ae77891a72021884d2d23d297475862/docs/integrations.md). Runtime baseline: v1.0.3; the preview is not merged release documentation.
+Sources: [released README](https://github.com/TencentCloud/octop-memory/blob/main/README.md), [public API example](https://github.com/TencentCloud/octop-memory/blob/main/examples/basic_usage.py), [v1.0.3 Service](https://github.com/TencentCloud/octop-memory/blob/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory/service.py), and [develop integration guide](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md). Runtime baseline: v1.0.3; PR #40 is merged into develop, and PR #41 remains pending.
