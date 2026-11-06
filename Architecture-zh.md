@@ -52,7 +52,7 @@ RawEvent ──extraction──→ Candidate ──promotion──→ AtomCard �
 
 `MemoryService` 与 JSON-RPC `Bridge` 共用 application 编排。pipeline/storage/domain 不能依赖 adapters，后端 SQL 留在 storage。`MemoryService.recall()` 还会直接调用 prompt pipeline，因此工具搜索配置与提示词召回配置需要分别核对。
 
-拟议显式保存分类见 [memory PR #42](https://github.com/TencentCloud/octop-memory/pull/42) 与 [Harness PR #235](https://github.com/TencentCloud/octop-harness/pull/235)：为 `store`／`save` 和“记住”工具增加调用方选择的 `kind=Fact/Preference/Decision/Task`，保留 Candidate 类别，不增加模型调用。省略仍为 Fact；类别与主题、实体类型分开。不增加 schema、不重新分类历史内容。两项 PR 当前待合并，已发布 v1.0.3 尚无此参数。验证与发布顺序见[开发状态](Development-Status-zh#记住的显式保存分类)。
+显式保存分类已在 [memory PR #42](https://github.com/TencentCloud/octop-memory/pull/42) 合入 develop，宿主改动见 [Harness PR #235](https://github.com/TencentCloud/octop-harness/pull/235)：为 `store`／`save` 和“记住”工具增加调用方选择的 `kind=Fact/Preference/Decision/Task`，保留 Candidate 类别，不增加模型调用。省略仍为 Fact；类别与主题、实体类型分开。不增加 schema、不重新分类历史内容。memory #42 已合并待发布；Harness #235 等支持该 API 的 memory 版本发布、bump 依赖后再合并。已发布 v1.0.3 尚无此参数。验证与发布顺序见[开发状态](Development-Status-zh#记住的显式保存分类)。
 
 ## 召回策略与待合入工作
 

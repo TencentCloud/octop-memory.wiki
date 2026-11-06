@@ -17,7 +17,7 @@
 
 ## “记住”的显式保存分类
 
-已发布版本的手动保存路径将 Candidate 类型固定为 Fact，偏好、决策和任务也会归为事实。拟议修复见 [memory PR #42](https://github.com/TencentCloud/octop-memory/pull/42) 和 [Harness PR #235](https://github.com/TencentCloud/octop-harness/pull/235)，均提交到 develop。当前为待合并 PR，不是已合并或已发布修复。
+已发布 v1.0.3 的手动保存路径将 Candidate 类型固定为 Fact。[memory PR #42](https://github.com/TencentCloud/octop-memory/pull/42) 已于 2026-11-06 合入 develop（70d9cdf），其 API 尚未发布。[Harness PR #235](https://github.com/TencentCloud/octop-harness/pull/235) 仍开放、目标 develop，等待支持该 API 的 memory 版本发布后再 bump 依赖并合并。
 
 `Memory.store(kind=...)` / `MemoryService.save(kind=...)` 接受 Fact、Preference、Decision、Task；当前对话模型在已有工具调用中选择 `memory_save(..., kind=...)`，不增加分类模型调用。省略仍默认 Fact；类别与主题、实体类型分开。保留原始证据、用户来源、事务回滚和既有后台审核调度，拒绝非法类别与直接晋升 ConflictCandidate。历史事实保持原样，保存 Task 不代表创建提醒。
 
@@ -25,7 +25,7 @@
 
 线上 Actions：memory 的 Python 3.12／3.13，以及 Harness 的正式依赖质量门禁与独立分类源码契约均通过。新旧记忆库环境分别通过同组 83 项定向测试；独立源码任务固定 memory commit be59cd2，并先断言新 API 存在。memory 首轮 3.12 的既有 PG Atom-only 测试出现空召回，未改代码重跑后通过；根因尚未独立确认，不能归因为分类修复或认定为已解决的超时问题。
 
-先发布并接入支持该 API 的 memory，再发布消费方；最低依赖与锁文件升级随实际支持版本推进。本轮只提交 PR，不发布任何包。依据：[ADR-045](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/DECISIONS.md#adr-045-caller-selected-explicit-save-kinds-accepted-unreleased)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/HANDOFF.md#explicit-remember-classification) 和[测试矩阵](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/TEST_MATRIX.md)。
+已确定接力顺序：等待包含 #42 的下一实际 memory 包发布（不预设版本号）；再 bump Harness 的 memory 最低依赖与锁文件，将临时固定源码的 CI 契约换成发布依赖，验证后合并 #235；发布包含该能力的 Harness；最后在 Octop 接入 PR 中 bump Harness／直接 memory 依赖，验证后合并。记忆库合并不代表 Octop 已接入。当前 Octop develop 声明 harness>=1.0.8、memory>=1.0.3。本次进度同步未额外执行合并或包发布。依据：[ADR-045](https://github.com/TencentCloud/octop-memory/blob/70d9cdf2384b9b7d0b878f77f29a0d4454b64040/docs/agent/DECISIONS.md#adr-045-caller-selected-explicit-save-kinds-accepted-unreleased)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/70d9cdf2384b9b7d0b878f77f29a0d4454b64040/docs/agent/HANDOFF.md#explicit-remember-classification) 和[测试矩阵](https://github.com/TencentCloud/octop-memory/blob/70d9cdf2384b9b7d0b878f77f29a0d4454b64040/docs/agent/TEST_MATRIX.md)。
 
 ## 验证与宿主边界
 
