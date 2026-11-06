@@ -23,6 +23,8 @@
 
 本地完整检查：memory **1640 通过、4 项环境或可选跳过**，Harness **1989 通过、28 项可选或环境跳过**；两仓格式、lint、类型检查通过，并实际加载修改源码。SQLite／真实 PostgreSQL 专项分类验证 **22 通过、无跳过**；真实源码 Harness 定向测试 **83 通过**。新增回归在修复前失败。另用已发布 memory v1.0.3 验证：旧式 Fact 保存正常，分类保存明确提示升级，不静默降级。确定性测试不代表已验证真实对话模型的分类准确率。
 
+线上 Actions：memory 的 Python 3.12／3.13，以及 Harness 的正式依赖质量门禁与独立分类源码契约均通过。新旧记忆库环境分别通过同组 83 项定向测试；独立源码任务固定 memory commit be59cd2，并先断言新 API 存在。memory 首轮 3.12 的既有 PG Atom-only 测试出现空召回，未改代码重跑后通过；根因尚未独立确认，不能归因为分类修复或认定为已解决的超时问题。
+
 先发布并接入支持该 API 的 memory，再发布消费方；最低依赖与锁文件升级随实际支持版本推进。本轮只提交 PR，不发布任何包。依据：[ADR-045](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/DECISIONS.md#adr-045-caller-selected-explicit-save-kinds-accepted-unreleased)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/HANDOFF.md#explicit-remember-classification) 和[测试矩阵](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/TEST_MATRIX.md)。
 
 ## 验证与宿主边界
