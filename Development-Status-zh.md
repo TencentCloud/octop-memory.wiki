@@ -8,18 +8,28 @@
 
 | 问题或计划 | 状态 | 范围与验收 | 下一步 |
 |---|---|---|---|
-| 原始对话回退让普通聊天进入自动上下文 | [PR #41](https://github.com/TencentCloud/octop-memory/pull/41)，目标 develop，尚未合并 | 拟将自动注入限制为 Atom 事实，可选向量检索也只返回 Atom；没有匹配时返回空。主动搜索仍可读取 raw、页面与宿主文件。不增加模型调用，不删除历史记录。 | 审核并合并；版本发布和消费方升级另行推进。 |
+| 原始对话回退让普通聊天进入自动上下文 | [PR #41](https://github.com/TencentCloud/octop-memory/pull/41)，已合入 develop，尚未发布 | develop 已将自动注入限制为 Atom 事实，可选向量检索也只返回 Atom；没有匹配时返回空。主动搜索仍可读取 raw、页面与宿主文件。不增加模型调用，不删除历史记录。 | 版本发布和消费方升级另行推进；v1.0.3 尚不含此改动。 |
 | 已有 Atom 仍可能与当前任务无关 | 待办；PR #41 未实现 | 排序前增加相关性准入；仅同实体或同时间不算合格，同时保留有助于当前回答的稳定偏好和项目约束，允许零召回。 | 评估规则方案及可选的模型批量筛选，核对延迟与成本。 |
 | 真实性置信度与长期价值耦合 | 待办；PR #41 未实现 | 先判断长期价值，再评估置信度和重要性。保留可复用的偏好、约束、决策、待办和经验；普通聊天细节可留在 raw。检查鼓励提高 importance 来保留候选的提示。 | 优先评估复用现有抽取调用，再决定是否增加模型工作。 |
 | 评测缺少有代表性的负例 | 待办；PR #41 未实现 | 加入客套确认、同实体或同时间但主题无关的查询；衡量误注入，同时验证有用事实仍能召回。 | 扩充合成正负例评测。 |
 
 只取 Atom 不会自动判断已有 Atom 的相关性或价值，以上后续计划仍待完成。
 
+## “记住”的显式保存分类
+
+已发布版本的手动保存路径将 Candidate 类型固定为 Fact，偏好、决策和任务也会归为事实。拟议修复见 [memory PR #42](https://github.com/TencentCloud/octop-memory/pull/42) 和 [Harness PR #235](https://github.com/TencentCloud/octop-harness/pull/235)，均提交到 develop。当前为待合并 PR，不是已合并或已发布修复。
+
+`Memory.store(kind=...)` / `MemoryService.save(kind=...)` 接受 Fact、Preference、Decision、Task；当前对话模型在已有工具调用中选择 `memory_save(..., kind=...)`，不增加分类模型调用。省略仍默认 Fact；类别与主题、实体类型分开。保留原始证据、用户来源、事务回滚和既有后台审核调度，拒绝非法类别与直接晋升 ConflictCandidate。历史事实保持原样，保存 Task 不代表创建提醒。
+
+本地完整检查：memory **1640 通过、4 项环境或可选跳过**，Harness **1989 通过、28 项可选或环境跳过**；两仓格式、lint、类型检查通过，并实际加载修改源码。SQLite／真实 PostgreSQL 专项分类验证 **22 通过、无跳过**；真实源码 Harness 定向测试 **83 通过**。新增回归在修复前失败。另用已发布 memory v1.0.3 验证：旧式 Fact 保存正常，分类保存明确提示升级，不静默降级。确定性测试不代表已验证真实对话模型的分类准确率。
+
+先发布并接入支持该 API 的 memory，再发布消费方；最低依赖与锁文件升级随实际支持版本推进。本轮只提交 PR，不发布任何包。依据：[ADR-045](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/DECISIONS.md#adr-045-caller-selected-explicit-save-kinds-accepted-unreleased)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/HANDOFF.md#explicit-remember-classification) 和[测试矩阵](https://github.com/TencentCloud/octop-memory/blob/fix/manual-memory-kind/docs/agent/TEST_MATRIX.md)。
+
 ## 验证与宿主边界
 
-PR #41 已记录本地格式、lint、严格 mypy 和完整测试通过，包含真实 PostgreSQL 16；另有 SQLite/PostgreSQL 来源隔离、真实 Harness 源码联调，以及 OpenClaw 插件测试、类型检查和构建。具体结果与跳过的环境见其[测试计划](https://github.com/TencentCloud/octop-memory/pull/41)和 [HANDOFF](https://github.com/TencentCloud/octop-memory/blob/fix/atom-only-auto-recall/docs/agent/HANDOFF.md#atom-only-automatic-recall)。
+PR #41 已记录本地格式、lint、严格 mypy 和完整测试通过，包含真实 PostgreSQL 16；另有 SQLite/PostgreSQL 来源隔离、真实 Harness 源码联调，以及 OpenClaw 插件测试、类型检查和构建。具体结果与跳过的环境见其[测试计划](https://github.com/TencentCloud/octop-memory/pull/41)和 [HANDOFF](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/HANDOFF.md#atom-only-automatic-recall)。
 
-真实 Hermes 安装 E2E 与运行中的 OpenClaw hooks 仍需单独验收。Hermes 当前只采集 raw，不自动抽取晋升；采用拟议策略后，在存在 Atom 前其自动预取为空。真实 Chroma/Qdrant 集成也仍缺验证。
+真实 Hermes 安装 E2E 与运行中的 OpenClaw hooks 仍需单独验收。Hermes 当前只采集 raw，不自动抽取晋升；采用 develop 策略后，在存在 Atom 前其自动预取为空。真实 Chroma/Qdrant 集成也仍缺验证。
 
 ## 文档状态与维护
 
@@ -27,4 +37,4 @@ PR #41 已记录本地格式、lint、严格 mypy 和完整测试通过，包含
 
 每次 `docs/` 更新问题描述、进度、已知风险或开发计划，都应在同一轮工作中同步对应 GitHub Wiki 页面。中英文保持一致，引用来源 Issue／PR／revision，区分拟议、已合并和已发布状态。PR 默认使用英文标题。
 
-依据：[develop 项目地图](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/PROJECT_MAP.md)、[风险记录](https://github.com/TencentCloud/octop-memory/blob/fix/atom-only-auto-recall/docs/agent/KNOWN_RISKS.md)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/fix/atom-only-auto-recall/docs/agent/HANDOFF.md)与 [PR #41](https://github.com/TencentCloud/octop-memory/pull/41)。仓库文档是事实来源，Wiki 本身不会调度或实现这些计划。
+依据：[develop 项目地图](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/PROJECT_MAP.md)、[风险记录](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/KNOWN_RISKS.md)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/HANDOFF.md)与 [PR #41](https://github.com/TencentCloud/octop-memory/pull/41)。仓库文档是事实来源，Wiki 本身不会调度或实现这些计划。

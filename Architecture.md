@@ -52,9 +52,11 @@ RawEvent ──extraction──→ Candidate ──promotion──→ AtomCard �
 
 `MemoryService` and the JSON-RPC `Bridge` share application orchestration. Pipeline/storage/domain must not depend on adapters, and backend SQL belongs in storage. `MemoryService.recall()` also calls the prompt pipeline directly: tool-search configuration and prompt-recall configuration must be checked separately.
 
+Proposed typed explicit saves are tracked in [memory PR #42](https://github.com/TencentCloud/octop-memory/pull/42) and [Harness PR #235](https://github.com/TencentCloud/octop-harness/pull/235). They add caller-selected `kind=Fact/Preference/Decision/Task` to `store`/`save` and the remember tool, preserving Candidate type without another model call. Omission remains Fact; kind is independent of topic/entity type. No schema migration or historical reclassification. The PRs are open, and the released v1.0.3 API lacks this keyword. See [Development status](Development-Status#explicit-remember-classification) for validation and release order.
+
 ## Recall policy and pending work
 
-The released v1.0.3 pipeline can fall back to raw conversations. [PR #41](https://github.com/TencentCloud/octop-memory/pull/41), currently open against develop, proposes Atom-only automatic injection with no raw/page fallback; explicit tools retain multi-source search. Optional vector hits still resolve to canonical atoms. It adds no model call or historical deletion.
+The released v1.0.3 pipeline can fall back to raw conversations. [PR #41](https://github.com/TencentCloud/octop-memory/pull/41), merged into develop but not released, restricts automatic injection to Atom-only with no raw/page fallback; explicit tools retain multi-source search. Optional vector hits still resolve to canonical atoms. It adds no model call or historical deletion.
 
 Relevance admission, independent durable-value checks, and negative-query evaluation remain planned work. Existing low-value or off-topic atoms are not solved by source restriction. See [Development status](Development-Status) for acceptance and release boundaries.
 
@@ -70,4 +72,4 @@ Relevance admission, independent durable-value checks, and negative-query evalua
 
 Real Chroma/Qdrant integration remains unverified. PostgreSQL GC has an existing capability gap; SQLite checkpoint deduplication/pruning explicitly rejects PostgreSQL. Hermes currently constructs SQLite and captures without automatic extraction; its shutdown does not guarantee completion of all slow work or close the memory backend. Host-file indexing produces snapshots, not completed semantic review. See the versioned risk register before depending on these behaviors.
 
-Sources: [v1.0.3 code](https://github.com/TencentCloud/octop-memory/tree/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory), [develop project map](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/PROJECT_MAP.md), [pending recall risk register](https://github.com/TencentCloud/octop-memory/blob/fix/atom-only-auto-recall/docs/agent/KNOWN_RISKS.md), and [PR #41](https://github.com/TencentCloud/octop-memory/pull/41). PR #40 merged documentation into develop; consult actual consuming revisions for runtime behavior.
+Sources: [v1.0.3 code](https://github.com/TencentCloud/octop-memory/tree/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory), [develop project map](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/PROJECT_MAP.md), [pending recall risk register](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/KNOWN_RISKS.md), and [PR #41](https://github.com/TencentCloud/octop-memory/pull/41). PR #40 merged documentation into develop; consult actual consuming revisions for runtime behavior.
