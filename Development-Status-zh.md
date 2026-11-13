@@ -29,11 +29,17 @@
 
 ## 恢复 1.0 改名前的 PostgreSQL 记忆
 
-[PR #48](https://github.com/TencentCloud/octop-memory/pull/48) 正在向 `develop` 提审，尚未发布。它恢复 0.9.6 至 0.9.11 留在 `harness_memory` 的长期记忆和命名空间元数据。当前命名空间为空时，打开即复制。已有新数据时，通过状态和合并 API 处理，合并默认预览。源 schema 保留。[Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) 跟踪相关的 PostgreSQL 孤儿 checkpoint 只报告变更。
+[PR #48](https://github.com/TencentCloud/octop-memory/pull/48) 已合入 `develop`，合并提交为 `50127ac`。它恢复 0.9.6 至 0.9.11 留在 `harness_memory` 的长期记忆和命名空间元数据。当前命名空间为空时，打开即复制。已有新数据时，通过状态和合并 API 处理，合并默认预览。源 schema 保留。[Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) 跟踪相关的 PostgreSQL 孤儿 checkpoint 只报告变更。
 
 [提交 af95446 的 CI](https://github.com/TencentCloud/octop-memory/actions/runs/43357783064) 在 Python 3.12 和 3.13 上均通过，各为 1622 项通过、11 项跳过。两组都运行了手工文档去重测试及全部 27 项旧 schema 测试，开源扫描也通过。本次 CI 未再出现空召回。
 
 此前失败走到了 atom 超时分支。总召回预算为 200 ms，atom 阶段最多 50 ms。稳定后的去重测试固定了计时，仍执行真实 SQLite 检索。生产预算和独立的超时测试保持原样。偶发延迟的根因及其与迁移分支的关系仍待确认。详见[验证记录](https://github.com/TencentCloud/octop-memory/blob/af954462c9725d96ff5ee4cc4bcd479d926219c1/docs/agent/HANDOFF.md#pre-10-postgresql-schema-recovery)。
+
+## PostgreSQL checkpoint 裁剪
+
+[Memory PR #49](https://github.com/TencentCloud/octop-memory/pull/49) 和 [Harness PR #262](https://github.com/TencentCloud/octop-harness/pull/262) 均为指向 `develop` 的草稿。实际裁剪需要调用方核实线程归属，并暂停该线程在所有宿主上的执行、恢复和分叉。定时裁剪跳过共享 PostgreSQL 表。显式裁剪已完成的任务级子图时会保留持久子图，并在需要时重放消息 DeltaChannel。[Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) 处理孤儿只读报告。
+
+临时 PostgreSQL 16 的本地完整检查中，memory 1,631 项通过、12 项跳过，Harness 2,076 项通过、17 项跳过。合成数据分库实验中，另一 agent 和未登记线程的数据保持完整。裁剪后执行 `VACUUM FULL`，三张 checkpoint 表从 6.21 MiB 缩至 1.59 MiB。宿主正式接入需等 memory API 发布。
 
 ## 验证与宿主边界
 

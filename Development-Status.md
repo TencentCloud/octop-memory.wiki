@@ -29,11 +29,17 @@ Agreed release relay: wait for the next actual memory package containing #42 (do
 
 ## Pre-1.0 PostgreSQL memory recovery
 
-[PR #48](https://github.com/TencentCloud/octop-memory/pull/48) is open against `develop` and unreleased. It recovers long-term memory and namespaced metadata left in `harness_memory` by versions 0.9.6–0.9.11. An empty current namespace copies on open. A namespace with new data uses the explicit status and merge APIs, with a dry run by default. The source schema stays intact. [Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) tracks the related change to report PostgreSQL orphan checkpoints.
+[PR #48](https://github.com/TencentCloud/octop-memory/pull/48) merged into `develop` as `50127ac`. It recovers long-term memory and namespaced metadata left in `harness_memory` by versions 0.9.6–0.9.11. An empty current namespace copies on open. A namespace with new data uses the explicit status and merge APIs, with a dry run by default. The source schema stays intact. [Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) tracks the related change to report PostgreSQL orphan checkpoints.
 
 [CI on af95446](https://github.com/TencentCloud/octop-memory/actions/runs/43357783064) passed on Python 3.12 and 3.13, each with 1622 tests passed and 11 skipped. Both ran the manual-document deduplication tests and all 27 legacy-schema tests. The open-source scan also passed. The earlier empty recall did not recur in this run.
 
 The earlier failure entered the atom timeout path, which has at most 50 ms within the 200 ms recall budget. The stabilized deduplication test uses a fixed elapsed clock and real SQLite retrieval. Production budgets and independent deadline coverage are unchanged. The cause of the intermittent delay and its relationship to the migration branch remain unconfirmed. See the [validation record](https://github.com/TencentCloud/octop-memory/blob/af954462c9725d96ff5ee4cc4bcd479d926219c1/docs/agent/HANDOFF.md#pre-10-postgresql-schema-recovery).
+
+## PostgreSQL checkpoint retention
+
+[Memory PR #49](https://github.com/TencentCloud/octop-memory/pull/49) and [Harness PR #262](https://github.com/TencentCloud/octop-harness/pull/262) are draft PRs targeting `develop`. PostgreSQL retention requires a caller-verified thread ID and an offline window for that thread across all hosts. Scheduled pruning skips shared PostgreSQL tables. Explicit removal of completed task-scoped subgraphs preserves persistent subgraphs and replays the messages DeltaChannel when needed. [Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) covers orphan reporting.
+
+Local gates used temporary PostgreSQL 16: memory 1,631 passed and 12 skipped, Harness 2,076 passed and 17 skipped. In a synthetic split-database test, another agent and an unregistered thread stayed intact. Pruning followed by `VACUUM FULL` reduced the three checkpoint tables from 6.21 MiB to 1.59 MiB. Release the memory API before adopting it in a released host.
 
 ## Validation and host boundaries
 
