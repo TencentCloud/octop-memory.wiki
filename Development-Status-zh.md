@@ -27,6 +27,14 @@
 
 已确定接力顺序：等待包含 #42 的下一实际 memory 包发布（不预设版本号）；再 bump Harness 的 memory 最低依赖与锁文件，将临时固定源码的 CI 契约换成发布依赖，验证后合并 #235；发布包含该能力的 Harness；最后在 Octop 接入 PR 中 bump Harness／直接 memory 依赖，验证后合并。记忆库合并不代表 Octop 已接入。当前 Octop develop 声明 harness>=1.0.8、memory>=1.0.3。本次进度同步未额外执行合并或包发布。依据：[ADR-045](https://github.com/TencentCloud/octop-memory/blob/70d9cdf2384b9b7d0b878f77f29a0d4454b64040/docs/agent/DECISIONS.md#adr-045-caller-selected-explicit-save-kinds-accepted-unreleased)、[HANDOFF](https://github.com/TencentCloud/octop-memory/blob/70d9cdf2384b9b7d0b878f77f29a0d4454b64040/docs/agent/HANDOFF.md#explicit-remember-classification) 和[测试矩阵](https://github.com/TencentCloud/octop-memory/blob/70d9cdf2384b9b7d0b878f77f29a0d4454b64040/docs/agent/TEST_MATRIX.md)。
 
+## 恢复 1.0 改名前的 PostgreSQL 记忆
+
+[PR #48](https://github.com/TencentCloud/octop-memory/pull/48) 正在向 `develop` 提审，尚未发布。它恢复 0.9.6 至 0.9.11 留在 `harness_memory` 的长期记忆和命名空间元数据。当前命名空间为空时，打开即复制。已有新数据时，通过状态和合并 API 处理，合并默认预览。源 schema 保留。[Octop #2960](https://github.com/TencentCloud/Octop/pull/2960) 跟踪相关的 PostgreSQL 孤儿 checkpoint 只报告变更。
+
+[提交 af95446 的 CI](https://github.com/TencentCloud/octop-memory/actions/runs/43357783064) 在 Python 3.12 和 3.13 上均通过，各为 1622 项通过、11 项跳过。两组都运行了手工文档去重测试及全部 27 项旧 schema 测试，开源扫描也通过。本次 CI 未再出现空召回。
+
+此前失败走到了 atom 超时分支。总召回预算为 200 ms，atom 阶段最多 50 ms。稳定后的去重测试固定了计时，仍执行真实 SQLite 检索。生产预算和独立的超时测试保持原样。偶发延迟的根因及其与迁移分支的关系仍待确认。详见[验证记录](https://github.com/TencentCloud/octop-memory/blob/af954462c9725d96ff5ee4cc4bcd479d926219c1/docs/agent/HANDOFF.md#pre-10-postgresql-schema-recovery)。
+
 ## 验证与宿主边界
 
 PR #41 已记录本地格式、lint、严格 mypy 和完整测试通过，包含真实 PostgreSQL 16；另有 SQLite/PostgreSQL 来源隔离、真实 Harness 源码联调，以及 OpenClaw 插件测试、类型检查和构建。具体结果与跳过的环境见其[测试计划](https://github.com/TencentCloud/octop-memory/pull/41)和 [HANDOFF](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/HANDOFF.md#atom-only-automatic-recall)。
