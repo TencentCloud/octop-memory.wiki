@@ -38,6 +38,7 @@ print(result.rendered)
 | 其他语言／独立进程 | stdio `octopmemory-bridge` | 按行 JSON-RPC、进程生命周期、配置 |
 | OpenClaw | `@octop-memory/openclaw` | 插件注册、memory slot、hooks、模型配置 |
 | Hermes | `plugins/hermes/octopmemory` | provider 选择，并安装到 Hermes 实际使用的 Python 环境 |
+| 编码终端 | `plugins/harness`（`octop-memory-harness`） | Claude Code、Codex、Cursor、Kiro、DSH 的 hook，调用 Octop memory MCP。[PR #47](https://github.com/TencentCloud/octop-memory/pull/47) 已合入 develop，尚未进入 `main` |
 | Octop | `octop-harness` 集成及 Octop 管理 API | 产品配置、权限、HTTP/UI、Agent 生命周期 |
 
 安装模型依赖不会自动开始提炼。必须配置可用 LLM，并由宿主实际触发提炼。Python 的 `MemoryService.extract()` 是同步方法，应在回复链路外调度；除了传输错误，也要检查 `failure_reason` 和各阶段结果。

@@ -4,6 +4,12 @@
 
 The released runtime baseline is **v1.0.3**. Track changes below against the repository's versioned issue, handoff, and risk records. A passing PR is not a merged or published fix.
 
+## Terminal client installer
+
+[PR #47](https://github.com/TencentCloud/octop-memory/pull/47) merged into `develop` as `87e7d97`. `plugins/harness` (package `octop-memory-harness`) registers recall and capture hooks for Claude Code, Codex, Cursor, Kiro, and DSH. The client parses transcripts locally and calls `memory_capture(events=...)` on an Octop memory MCP. DSH loads the native plugin `dsh-octop-memory`. The install scripts are on `develop`; `main` does not contain them, and no release publishes this package yet.
+
+Commands and host directories: [English integration guide](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md#terminal-clients) · [中文](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md#终端客户端).
+
 ## Recall work
 
 | Problem or plan | State | Scope and acceptance | Next step |

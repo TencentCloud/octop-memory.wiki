@@ -26,6 +26,7 @@ Other Python / JSON-RPC hosts ────────────────�
 | 记忆设置、HTTP/CLI、审核 UI、权限、备份恢复协调、主动提醒产品流程 | **Octop** | 通过 Harness 配置和公开记忆 API 生效；存储维护时协调暂停／恢复。 |
 | schema、SQL、namespace、checkpoint 编码、迁移、通用空间维护 | **octop-memory** | 审查 Harness 生命周期，以及 Octop 现有的直接读库、备份恢复工具。 |
 | OpenClaw/Hermes hooks、工具 schema、安装与配置转换 | **octop-memory 的 `plugins/<host>/`** | 复用记忆库 Runtime；这些适配器不依赖 Harness 或 Octop。 |
+| Claude Code、Codex、Cursor、Kiro、DSH 的召回与上报 hook | **octop-memory 的 `plugins/harness`** | 用用户 token 调用 Octop memory MCP，在客户端解析 transcript。DSH 使用原生插件 `dsh-octop-memory`。[PR #47](https://github.com/TencentCloud/octop-memory/pull/47) 已合入 develop，尚未从 `main` 发布。 |
 
 例如，事实排序错误改 memory；空闲后没有触发提炼改 Harness；提炼开关保存错误改 Octop。USER.md 冲突可能跨三仓：Octop 负责产品编辑，Harness 负责加载新文件与后台调度，memory 负责语义退役和审核候选。
 

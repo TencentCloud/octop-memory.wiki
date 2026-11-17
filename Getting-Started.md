@@ -38,6 +38,7 @@ Search a term present in the stored text for this minimal FTS example. `Memory.r
 | Other language / separate process | stdio `octopmemory-bridge` | Line-delimited JSON-RPC, process lifecycle, configuration |
 | OpenClaw | `@octop-memory/openclaw` | Plugin registration, memory slot, hooks, model configuration |
 | Hermes | `plugins/hermes/octopmemory` | Provider selection and installation into Hermes' actual Python environment |
+| Coding terminals | `plugins/harness` (`octop-memory-harness`) | Claude Code, Codex, Cursor, Kiro, and DSH hooks that call an Octop memory MCP. Merged into develop in [PR #47](https://github.com/TencentCloud/octop-memory/pull/47); not on `main` yet |
 | Octop | `octop-harness` integration plus Octop management APIs | Product configuration, permissions, HTTP/UI, agent lifecycle |
 
 Installing a model dependency does not start extraction. Configure a usable LLM **and** make the host invoke extraction. Python `MemoryService.extract()` is synchronous; schedule it outside the reply path. Inspect `failure_reason` and stage results as well as transport errors.

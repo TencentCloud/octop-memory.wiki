@@ -26,6 +26,7 @@ Production memory code must not import the upper two repositories. A symptom in 
 | Memory settings, HTTP/CLI, review UI, permissions, backups/restore coordination, proactive reminder product flows | **Octop** | Use Harness configuration and public memory APIs; coordinate pause/resume around storage maintenance. |
 | Schema, SQL, namespaces, checkpoint encoding, migrations, generic storage maintenance | **octop-memory** | Audit Harness lifecycle and Octop's existing direct database readers and backup/restore tools. |
 | OpenClaw/Hermes hooks, tool schemas, install/configuration translation | **octop-memory `plugins/<host>/`** | Reuse the shared library runtime; these adapters do not require Harness or Octop. |
+| Claude Code, Codex, Cursor, Kiro, and DSH recall/capture hooks | **octop-memory `plugins/harness`** | Call an Octop memory MCP with a user token. Parse transcripts locally. DSH uses the native plugin `dsh-octop-memory`. Merged into develop in [PR #47](https://github.com/TencentCloud/octop-memory/pull/47); not published from `main`. |
 
 For example, wrong fact ranking belongs in memory; extraction not triggered after idle belongs in Harness; an incorrectly persisted extraction switch belongs in Octop. A USER.md conflict can require all three: product editing in Octop, fresh-file loading/background scheduling in Harness, and semantic retirement/review in memory.
 

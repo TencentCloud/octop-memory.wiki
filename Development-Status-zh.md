@@ -4,6 +4,12 @@
 
 已发布运行时基线为 **v1.0.3**。下列问题与计划对照仓库的版本化问题、交接与风险记录维护。PR 检查通过不代表已合并或发布。
 
+## 终端客户端安装器
+
+[PR #47](https://github.com/TencentCloud/octop-memory/pull/47) 已合入 `develop`，合并提交为 `87e7d97`。`plugins/harness`（包名 `octop-memory-harness`）为 Claude Code、Codex、Cursor、Kiro、DSH 注册召回与上报 hook。客户端本地解析 transcript，再对 Octop memory MCP 调用 `memory_capture(events=...)`。DSH 加载原生插件 `dsh-octop-memory`。安装脚本在 `develop`；`main` 还没有这些文件，也还没有发布这个包。
+
+命令和各终端目录见[英文集成指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md#terminal-clients)与[中文集成指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md#终端客户端)。
+
 ## 召回改进
 
 | 问题或计划 | 状态 | 范围与验收 | 下一步 |
