@@ -16,11 +16,11 @@
 |---|---|---|---|
 | 序列化图片占用原始记忆主动搜索的名额 | 待审核，尚未发布，见 [Memory PR #54](https://github.com/TencentCloud/octop-memory/pull/54) | SQLite 和 PostgreSQL 在截断结果前用配文匹配和排序，纯图片不占结果名额。保留已有原始记录和完整的路径读取。宿主升级旧库时运行 `octop-memory db upgrade-index`。漏迁仍可记录对话，搜索会同时返回可用结果和升级提示。已用 SQLite 和 PostgreSQL 16 旧库验证。 | 审核库侧 PR。工具侧保护和兼容性测试见 [Harness PR #291](https://github.com/TencentCloud/octop-harness/pull/291)。跟踪 [Octop issue #2989](https://github.com/TencentCloud/Octop/issues/2989)。 |
 | 原始对话回退让普通聊天进入自动上下文 | [PR #41](https://github.com/TencentCloud/octop-memory/pull/41)，已合入 develop，尚未发布 | develop 已将自动注入限制为 Atom 事实，可选向量检索也只返回 Atom；没有匹配时返回空。主动搜索仍可读取 raw、页面与宿主文件。不增加模型调用，不删除历史记录。 | 版本发布和消费方升级另行推进；v1.0.3 尚不含此改动。 |
-| 已有 Atom 仍可能与当前任务无关 | 待办；PR #41 未实现 | 排序前增加相关性准入；仅同实体或同时间不算合格，同时保留有助于当前回答的稳定偏好和项目约束，允许零召回。 | 评估规则方案及可选的模型批量筛选，核对延迟与成本。 |
+| 已有 Atom 仍可能与当前任务无关 | 可选的覆盖率阈值已随 [#56](https://github.com/TencentCloud/octop-memory/pull/56) 合入 `develop`。[#65](https://github.com/TencentCloud/octop-memory/pull/65) 待审。 | 阈值默认是零。#65 在实体配额、去重和原始记录回退前过滤候选，识别已解析的项目名和数字，并按结果上限区分缓存。本地 MCP 检查在 SQLite 和 PostgreSQL 16 均通过。 | 审查 #65，并用实际工作负载中的有效和无关结果评估阈值。 |
 | 真实性置信度与长期价值耦合 | 待办；PR #41 未实现 | 先判断长期价值，再评估置信度和重要性。保留可复用的偏好、约束、决策、待办和经验；普通聊天细节可留在 raw。检查鼓励提高 importance 来保留候选的提示。 | 优先评估复用现有抽取调用，再决定是否增加模型工作。 |
 | 评测缺少有代表性的负例 | 待办；PR #41 未实现 | 加入客套确认、同实体或同时间但主题无关的查询；衡量误注入，同时验证有用事实仍能召回。 | 扩充合成正负例评测。 |
 
-只取 Atom 不会自动判断已有 Atom 的相关性或价值，以上后续计划仍待完成。
+覆盖率衡量词项重合程度。已存事实的长期价值、以及能否召回措辞不同但有用的事实，仍需单独评估。
 
 ## “记住”的显式保存分类
 
