@@ -1,26 +1,35 @@
 # Octop Memory Wiki
 
-Persistent, portable memory for agents. / 为 Agent 提供持久、可迁移的记忆。
+**Local-first, auditable, portable long-term memory for LLM agents.**
+**本地优先、可审计、可迁移的 LLM Agent 长期记忆引擎。**
 
-| English | 中文 |
-|---|---|
-| [Getting started](Getting-Started) | [快速开始](Getting-Started-zh) |
-| [Architecture and repository ownership](Architecture) | [架构与三仓分工](Architecture-zh) |
-| [Contributing and validation](Contributing) | [共建与验证](Contributing-zh) |
-| [Development status and open problems](Development-Status) | [开发状态与待解决问题](Development-Status-zh) |
+Share one traceable memory space across **Claude Code, Cursor, Codex, Kiro, DSH, OpenClaw, Hermes**, and your own Python apps — starting from zero-dependency SQLite and scaling to PostgreSQL.
+让 **Claude Code、Cursor、Codex、Kiro、DSH、OpenClaw、Hermes** 与自有 Python 应用共享同一份可溯源的长期记忆，从零依赖 SQLite 起步并按需平滑扩展至 PostgreSQL。
 
-`octop-memory` is a reusable runtime memory library: it works independently and powers the Octop ecosystem. Hosts provide agent execution and scheduling; this library provides memory capture, extraction, recall, persistence, and migration.
+## Documentation Map / 文档导航
 
-`octop-memory` 是可独立使用、独立发布的运行时记忆基础库，也是 Octop 生态的记忆底座。它不只是生成项目的脚手架：宿主负责 Agent 执行与调度，本库负责记忆采集、提炼、召回、存储与迁移。
+| English | 中文 | What you will find / 内容说明 |
+|---|---|---|
+| [Getting started](Getting-Started) | [快速开始](Getting-Started-zh) | 5-line Python SDK & 1-command HTTP MCP setup / Python 5 行上手与独立 MCP 一键接入 |
+| [MCP & client integrations](MCP-and-Clients) | [MCP 与终端接入](MCP-and-Clients-zh) | Standalone `octop-memory serve`, spaces/tokens, coding terminals, OpenClaw & Hermes |
+| [FAQ & troubleshooting](FAQ) | [常见问题与排错](FAQ-zh) | Recall empty, extraction setup, HTTP 400/403, FTS5, migration & vector status |
+| [Bad cases & evals](Bad-Cases-and-Evals) | [Bad Case 与评测共建](Bad-Cases-and-Evals-zh) | Octop Memory Officers guide: sanitize bad cases & turn them into `evals/` regressions |
+| [Architecture & ownership](Architecture) | [架构与三仓分工](Architecture-zh) | Data flow (`RawEvent → Candidate → AtomCard → EntityPage`) & Octop ecosystem boundaries |
+| [Contributing & validation](Contributing) | [共建与验证](Contributing-zh) | 5-minute external quick path, local `make all`, plus maintainer validation matrix |
+| [Development status & open problems](Development-Status) | [开发状态与待解决问题](Development-Status-zh) | Released vs. `develop` changes, recall work, and known limits |
 
-## Sources and status / 依据与状态
+## Community & Collaboration / 社区与共建
 
-- Runtime baseline / 运行时依据：[v1.0.3](https://github.com/TencentCloud/octop-memory/releases/tag/v1.0.3), source [dccc47c](https://github.com/TencentCloud/octop-memory/commit/dccc47c91ae26c39c7aec24052443e6ebc73c1f6).
-- Released documentation / 已发布文档：[English README](https://github.com/TencentCloud/octop-memory/blob/main/README.md) · [中文 README](https://github.com/TencentCloud/octop-memory/blob/main/README_CN.md).
-- Documentation reorganization / 文档整理：[PR #40](https://github.com/TencentCloud/octop-memory/pull/40) is merged into develop; the English engineering docs and bilingual integration guides are available there. / 已合入 develop，英文工程文档与双语集成指南已可在该分支阅读。
-- Atom-only automatic recall / 自动召回只取 Atom：[PR #41](https://github.com/TencentCloud/octop-memory/pull/41) is open against develop and not released. / 目标 develop，尚未合入或发布。Progress and remaining work / 进度与待办：[English](Development-Status) · [中文](Development-Status-zh)。
-- Terminal client installer / 编码终端安装器：[PR #47](https://github.com/TencentCloud/octop-memory/pull/47) is merged into develop and is not on `main`. It registers Claude Code, Codex, Cursor, Kiro, and DSH against an Octop memory MCP. / 已合入 develop，尚未进入 `main`。为上述终端注册对 Octop memory MCP 的召回与上报。Install / 安装：[English guide](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md#terminal-clients) · [中文指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md#终端客户端)。
+- **Discussions / 社区讨论**: [Public Roadmap (#79)](https://github.com/TencentCloud/octop-memory/discussions/79) · [Octop Memory Officers (#80)](https://github.com/TencentCloud/octop-memory/discussions/80) · [Show & Tell (#81)](https://github.com/TencentCloud/octop-memory/discussions/81)
+- **Start contributing / 参与贡献**: [`good first issue`](https://github.com/TencentCloud/octop-memory/labels/good%20first%20issue) · [`help wanted`](https://github.com/TencentCloud/octop-memory/labels/help%20wanted) · [Bad Case Report](https://github.com/TencentCloud/octop-memory/issues/new?template=bad_case_report.yml)
+- **Recognition / 贡献者致谢**: [ACKNOWLEDGMENTS.md](https://github.com/TencentCloud/octop-memory/blob/main/ACKNOWLEDGMENTS.md) · [CHANGELOG.md](https://github.com/TencentCloud/octop-memory/blob/main/CHANGELOG.md)
+- **Real-time chat / 实时交流**: [Discord](https://discord.gg/QnWdhJxq9h)
 
-Repository code and versioned documents define the contracts. Whenever `docs/` changes issues, status, risks, or development plans, update affected English/Chinese Wiki pages in the same work session, with source links and accurate proposed/merged/released labels. PR titles use English by default. There is no automatic synchronization job.
+## Release Baseline / 版本依据
 
-接口契约以对应版本的代码和仓库文档为准。每次 `docs/` 更新问题、进度、风险或开发计划，都在同一轮工作中同步受影响的中英文 Wiki 页面，附上来源并准确区分拟议、已合并和已发布状态。PR 默认使用英文标题。目前没有自动同步任务。
+- **Latest release / 最新正式版**: [v1.0.7](https://github.com/TencentCloud/octop-memory/releases/tag/v1.0.7) (includes standalone HTTP MCP service `octop-memory serve`, terminal client hooks `plugins/harness`, `extraction.keep_rules`/`skip_rules`, and `recall.min_token_coverage`)
+- **Repository READMEs / 仓库首页文档**: [English README](https://github.com/TencentCloud/octop-memory/blob/main/README.md) · [中文 README](https://github.com/TencentCloud/octop-memory/blob/main/README_CN.md)
+- **Integration contracts / 集成契约**: [English integration guide](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations.md) · [中文集成指南](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations_CN.md)
+
+> Versioned code and documents in `TencentCloud/octop-memory` are the canonical source of truth. First-time external PR contributors do **not** need to update this Wiki manually — maintainers synchronize affected Wiki pages during review.
+> 仓库内对应版本的代码与文档是接口事实来源。首次参与外部贡献的开发者**无需**手动维护本 Wiki，维护者会在评审合入时协助同步。

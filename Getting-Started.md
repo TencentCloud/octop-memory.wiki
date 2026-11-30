@@ -1,16 +1,23 @@
 # Getting started
 
-[中文](Getting-Started-zh) · [Home](Home) · [Architecture](Architecture) · [Contributing](Contributing)
+[中文](Getting-Started-zh) · [Home](Home) · [MCP & clients](MCP-and-Clients) · [FAQ](FAQ) · [Contributing](Contributing)
 
-## Start with the library
+Choose the path that matches how you want to use **Octop Memory** (`v1.0.7+`):
 
-Use Python 3.12+ and SQLite with FTS5. The core has no third-party runtime dependencies. Manual storage and lexical recall need no LLM.
+- **Path A (Python library):** Embed zero-dependency persistent memory in your own Python agent.
+- **Path B (Standalone HTTP MCP server):** Let Claude Code, Cursor, Codex, Kiro, DSH, or any HTTP MCP client share one local memory space.
+
+---
+
+## Path A: Start with the Python library (0 core dependencies)
+
+Requires **Python 3.12+** and SQLite with FTS5. Manual storage and lexical recall need no LLM and no third-party packages.
 
 ```bash
 pip install octop-memory
 ```
 
-Run this in a scratch directory; it creates `demo.sqlite`:
+Run in a temporary directory (creates `./demo.sqlite`):
 
 ```python
 from octop_memory import Memory, MemoryService
@@ -19,7 +26,7 @@ memory = Memory(
     namespace="demo",
     backend_config={"db_path": "./demo.sqlite"},
 )
-memory.store("User prefers Python for backend services", topic="preferences")
+memory.store("User prefers Python for backend services", topic="preferences", kind="Preference")
 
 for node in memory.recall("Python"):
     print(node.content)
@@ -28,43 +35,63 @@ result = MemoryService(memory).recall("Python")
 print(result.rendered)
 ```
 
-Search a term present in the stored text for this minimal FTS example. `Memory.recall()` returns fact-backed tree leaves; `Memory.search()` searches archived conversation messages. `MemoryService.recall()` builds prompt context with source selection, ranking, deduplication, and budgets. These APIs have different contracts.
+Key contract differences:
+- `Memory.store(..., kind=...)` accepts `"Fact"`, `"Preference"`, `"Decision"`, or `"Task"` (default `"Fact"`, no LLM call).
+- `Memory.recall()` projects leaf nodes referencing canonical `AtomCard` facts.
+- `Memory.search()` searches archived messages / raw records.
+- `MemoryService.recall()` runs source selection, ranking, deduplication, and token budgeting for prompt injection.
 
-## Choose an integration
+---
 
-| Host | Entry point | What the host supplies |
+## Path B: Share memory across coding terminals via HTTP MCP (`v1.0.7+`)
+
+Install the standalone HTTP MCP service extra, create an isolated space, issue a per-client token, and start the server:
+
+```bash
+pip install "octop-memory[server]"
+
+octop-memory space create my-project --backend sqlite
+octop-memory token create --space my-project --name claude-code --scope read,write
+octop-memory serve --host 127.0.0.1 --port 8790
+```
+
+Connect **Claude Code, Codex, Cursor, Kiro, or DSH** with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/TencentCloud/octop-memory/main/plugins/harness/install.sh \
+  | sh -s -- --url http://127.0.0.1:8790/mcp/ --token omcp_…
+```
+
+See [MCP & client integrations](MCP-and-Clients) for Windows PowerShell installation, manual Streamable HTTP JSON config (including Windsurf / Cline), OpenClaw, and Hermes.
+
+---
+
+## Choose an integration surface
+
+| Host | Entry point | Host responsibilities |
 |---|---|---|
-| Python application | `Memory` + `MemoryService` | Identities, LLM implementation, call timing, background workers, resource lifecycle |
-| Other language / separate process | stdio `octopmemory-bridge` | Line-delimited JSON-RPC, process lifecycle, configuration |
-| OpenClaw | `@octop-memory/openclaw` | Plugin registration, memory slot, hooks, model configuration |
-| Hermes | `plugins/hermes/octopmemory` | Provider selection and installation into Hermes' actual Python environment |
-| Coding terminals | `plugins/harness` (`octop-memory-harness`) | Claude Code, Codex, Cursor, Kiro, and DSH hooks that call an Octop memory MCP. Merged into develop in [PR #47](https://github.com/TencentCloud/octop-memory/pull/47); not on `main` yet |
-| Octop | `octop-harness` integration plus Octop management APIs | Product configuration, permissions, HTTP/UI, agent lifecycle |
+| Python app | `Memory` + `MemoryService` | Identity mapping, LLM client, extraction scheduling, lifecycle |
+| Other languages / subprocess | stdio `octopmemory-bridge` | Line-delimited JSON-RPC, process lifecycle, config |
+| Coding terminals / MCP clients | `octop-memory serve` + `plugins/harness` | Space/token management, local terminal hooks or MCP JSON config |
+| OpenClaw | `@octop-memory/openclaw` | Plugin registration, memory slot, hooks, LLM config |
+| Hermes | `plugins/hermes/octopmemory` | Provider selection inside Hermes's Python environment |
+| Octop | `octop-harness` + Octop admin API | Product config, permissions, review UI, agent lifecycle |
 
-Installing a model dependency does not start extraction. Configure a usable LLM **and** make the host invoke extraction. Python `MemoryService.extract()` is synchronous; schedule it outside the reply path. Inspect `failure_reason` and stage results as well as transport errors.
+> **LLM extraction note:** Installing optional packages does not start extraction automatically. Configure an LLM client and trigger extraction from your host (`MemoryService.extract()` is synchronous — schedule it outside the user reply path and check `failure_reason`). OpenClaw can trigger extraction after capture once `llm.endpoint` and extraction toggles are configured; Hermes `sync_turn()` currently captures raw events only.
 
-OpenClaw can extract after capture when its hook, extraction switch, and `llm.endpoint` are configured. The current Hermes provider's `sync_turn()` captures raw events only; it does not invoke extraction. Hermes' `profile` does not expand OpenClaw's TypeScript profile defaults.
+---
 
-For commands, supported fields, troubleshooting, and rename migration, use the develop integration guides: [English](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md) and [中文](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md). PR #40 merged these guides into develop; use version-matched documentation for an installed release. [Development status](Development-Status) distinguishes pending recall changes from released behavior.
+## Optional dependencies
 
-## Storage and optional capabilities
-
-| Install | Capability |
+| Package extra | Purpose |
 |---|---|
-| `octop-memory` | SQLite core and JSON-RPC bridge |
-| `octop-memory[cli]` | CLI and OpenClaw setup commands |
-| `octop-memory[postgres]` | PostgreSQL memory backend |
+| `octop-memory` | SQLite + FTS5 core & stdio JSON-RPC bridge (0 dependencies) |
+| `octop-memory[cli]` | CLI (`octop-memory`) & OpenClaw setup commands |
+| `octop-memory[server]` | Standalone HTTP MCP service (`octop-memory serve`, spaces, tokens, admin API) |
+| `octop-memory[postgres]` | PostgreSQL storage backend |
 | `octop-memory[langgraph]` | SQLite LangGraph checkpointer |
 | `octop-memory[langgraph-postgres]` | PostgreSQL LangGraph checkpointer |
 
-Choose a deliberate namespace and backend location. Keep database credentials in deployment configuration. The memory namespace and LangGraph `checkpoint_ns` are different identities.
+Optional vector search (`Chroma` / `Qdrant`) is experimental and disabled by default; see [FAQ](FAQ) and [Development status](Development-Status).
 
-Chroma/Qdrant adapters are optional indexes, not replacements for SQLite/PostgreSQL; current tests use fake/mock implementations, so live vector-service compatibility is unverified. The dashboard currently requires a source checkout; its modules are excluded from the wheel.
-
-Portable `.hmpkg` packages contain memory data. Keep them and runtime databases out of source control. Existing installations should follow the integration guide's migration procedure; package installation alone does not move old data or configuration.
-
-## Verify the complete path
-
-Use synthetic conversation data and the exact configured namespace/database. Verify capture first, then extraction and Candidate/Atom results, tool search/read, and actual prompt injection. A successful doctor/probe or a search hit alone does not prove that an agent received the memory.
-
-Sources: [released README](https://github.com/TencentCloud/octop-memory/blob/main/README.md), [public API example](https://github.com/TencentCloud/octop-memory/blob/main/examples/basic_usage.py), [v1.0.3 Service](https://github.com/TencentCloud/octop-memory/blob/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory/service.py), and [develop integration guide](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md). Runtime baseline: v1.0.3; PR #40 is merged into develop, and PR #41 remains pending.
+Full integration contracts live in the repository: [English integration guide](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations.md) · [中文集成指南](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations_CN.md).

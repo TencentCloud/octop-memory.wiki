@@ -1,70 +1,62 @@
 # Contributing and validation
 
-[中文](Contributing-zh) · [Home](Home) · [Getting started](Getting-Started) · [Architecture](Architecture)
+[中文](Contributing-zh) · [Home](Home) · [Getting started](Getting-Started) · [Bad cases & evals](Bad-Cases-and-Evals)
 
-## Start a focused change
+Welcome! We appreciate bug fixes, sanitized bad case reports, host integration examples, documentation improvements, and code PRs.
 
-Read the repository's [AGENTS.md](https://github.com/TencentCloud/octop-memory/blob/main/AGENTS.md) and [CONTRIBUTING.md](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md) before editing. They govern contributions. [PR #40](https://github.com/TencentCloud/octop-memory/pull/40) merged the consolidated English versions into develop; consult the target branch for development rules. A Wiki explanation does not override repository policy.
+---
 
-Use Python 3.12+, SQLite with FTS5, and uv:
+## 5-minute quick path for external contributors
 
-```bash
-git clone https://github.com/TencentCloud/octop-memory.git
-cd octop-memory
-git switch develop
-git switch -c feature/your-change
-make install
-make install-hooks
-make all
-```
+If you are making your first contribution, you do **not** need to read every internal engineering document upfront:
 
-Use `fix/*` for fixes. Use English PR titles by default unless another language was explicitly requested. Feature/fix PRs target `develop`; `main` is the production/release branch. `make all` runs formatting, lint, strict mypy, and pytest, and formatting may rewrite files. The pre-commit hook runs the gate.
+1. **Pick a task** from [`good first issue`](https://github.com/TencentCloud/octop-memory/labels/good%20first%20issue) or [`help wanted`](https://github.com/TencentCloud/octop-memory/labels/help%20wanted) (comment on the issue to claim it so maintainers can assign it to you), or open a thread in [GitHub Discussions](https://github.com/TencentCloud/octop-memory/discussions) for larger proposals.
+2. **Set up your environment** (Python 3.12+, SQLite with FTS5, and `uv` — or open in GitHub Codespaces / VS Code Dev Containers via `.devcontainer/devcontainer.json`):
+   ```bash
+   git clone https://github.com/<your-fork>/octop-memory.git
+   cd octop-memory
+   git switch -c fix/short-topic origin/develop   # or feature/...
+   make install
+   make install-hooks
+   ```
+3. **Implement with a synthetic test**: reproduce the bug or cover the new behavior using synthetic data and a temporary database (`tmp_path`).
+4. **Run the local gate**: `make all` (runs ruff format/lint, strict mypy, and pytest).
+5. **Open a PR targeting `develop`** with a clear English title and a concise test summary.
 
-Before implementation, describe the actual/expected behavior or user scenario, scope, compatibility, minimal reproduction, and acceptance criteria in the Issue/PR. Identify the primary repository using the [ownership guide](Architecture), inspect actual callers, and preserve unrelated worktree changes.
+> **First-time PRs & internal docs:** External contributors submitting a focused bug fix, test, example, or doc improvement do **not** need to update `docs/agent/*` (`HANDOFF.md`, `PROJECT_MAP.md`, `README_AUDIT.md`) or this bilingual Wiki — maintainers will synchronize internal docs and Wiki pages during review.
+>
+> **Recognition:** Merged PRs and adopted issue / bad case reports are credited in [`CHANGELOG.md`](https://github.com/TencentCloud/octop-memory/blob/main/CHANGELOG.md), GitHub Release notes, and [`ACKNOWLEDGMENTS.md`](https://github.com/TencentCloud/octop-memory/blob/main/ACKNOWLEDGMENTS.md).
 
-## Choose validation by impact
+### Bilingual community etiquette
+
+- Issues, Discussions, and Bad Case reports are welcome in **English or Chinese**.
+- PR titles use English by default (`fix(cli): ...`, `docs(integrations): ...`, `feat(recall): ...`) so release notes stay consistent.
+- Follow the [Code of Conduct](https://github.com/TencentCloud/octop-memory/blob/main/CODE_OF_CONDUCT.md) and never commit `.env`, real user databases, logs, or credentials.
+
+---
+
+## For maintainers & coding agents
+
+Canonical rules live in [`CONTRIBUTING.md`](https://github.com/TencentCloud/octop-memory/blob/main/CONTRIBUTING.md) and [`AGENTS.md`](https://github.com/TencentCloud/octop-memory/blob/main/AGENTS.md). A Wiki summary never overrides repository contracts.
+
+### Choose validation by impact
 
 | Change | Minimum useful evidence |
 |---|---|
-| Docs/navigation | Links and anchors, public claims checked against code, language-pair commands/contracts aligned; repository documentation checks when applicable |
-| Extraction/recall/promotion | Focused behavior tests plus the repository gate; state changes to sources, ranking, evidence, budgets, and resulting writes |
-| Public reads/writes, schema, SQL, transactions, backend contract | Same behavior assertions for SQLite and real PostgreSQL via `TEST_POSTGRES_DSN`; confirm relevant PG cases actually ran |
-| RPC, plugin hooks/configuration | Contract tests and plugin checks; real-host install, I/O, lifecycle, and prompt-injection acceptance in an isolated environment |
-| Harness lifecycle/model/config forwarding | Harness tests with the actual new memory revision, then consuming-host acceptance when affected |
-| Octop UI/API/settings | Permission and API/UI tests plus verification that stored settings reach the live Harness/memory path |
-| Checkpoint/migration/cleanup | Reader compatibility, backup/restore and pause/resume coordination; audit Octop's existing direct table consumers |
+| Docs / navigation | `uv run pytest tests/test_agent_docs.py tests/test_architecture_boundaries.py -q`, link/anchor check, EN/ZH contract parity |
+| Extraction / recall / promotion | Focused behavior tests + `make all`; verify sources, ranking, evidence, budgets, and writes |
+| Public reads/writes, schema, SQL, transactions | Same behavior assertions on SQLite and real PostgreSQL (`TEST_POSTGRES_DSN`); confirm PG cases ran (not skipped) |
+| RPC, MCP server, plugin hooks/config | Contract tests + plugin checks (`npm ci && npm test && npm run build` for OpenClaw); isolated real-host acceptance |
+| Cross-repo interfaces | Link related PRs and release in dependency order: **memory → Harness → Octop** |
 
-A green memory suite is not cross-repository acceptance. Record loaded package versions/source revisions, commands, failures, skips, and remaining environment limits. Mock vector tests and skipped PostgreSQL/real-host cases are not live integration evidence. Use synthetic data and temporary databases.
+### Internal engineering documents (`docs/agent/`)
 
-When new public interfaces cross repositories, link the related PRs and release in dependency order: **memory → Harness → Octop**, as needed. Update consumer dependency declarations/lockfiles and verify the installed version. Local source integration alone does not deliver a fix to released users.
-
-## Maintain the engineering record
-
-Use the existing versioned documents rather than adding a document for every task:
-
-| Document | What belongs there |
+| Document | Responsibility |
 |---|---|
-| `docs/agent/PROJECT_MAP.md` | Modules, call chains, data/configuration flow |
-| `docs/agent/DECISIONS.md` | Durable tradeoffs and stable ADR/supersession relationships |
-| `docs/agent/TEST_MATRIX.md` | Validation commands and required environments |
-| `docs/agent/KNOWN_RISKS.md` | Unresolved code gaps, limits, mitigations |
-| `docs/agent/GLOSSARY.md` | Shared terms |
-| `docs/agent/README_AUDIT.md` | Public claims against implementation |
-| `docs/agent/HANDOFF.md` | Active work, validation, unresolved items, next steps |
-
-Routine wording, links, styling, or build maintenance does not need a new ADR or engineering activity log. If runtime behavior/data contracts change, update the documents that own those facts. Keep completed task details in PR/Issue/Git history.
-
-## Documentation languages and Wiki updates
-
-The repository keeps **AGENTS.md, CONTRIBUTING.md, and docs/agent/ in English**, and **README/integration guides in English and Chinese**. Maintain technical identifiers, examples, defaults, and limitations consistently across language pairs. PR #40 is merged into develop.
-
-Whenever `docs/` changes issue descriptions, status, known risks, or development plans, synchronize the corresponding GitHub Wiki pages in the same work session:
-
-1. Read the changed versioned documents and actual Issue/PR state; identify affected Wiki pages, including [Development status](Development-Status).
-2. Update both language versions together, including examples and capability limits.
-3. Distinguish proposed, merged, and released behavior. Link the source PR/revision for pending work; update the released baseline only after a release.
-4. Verify navigation, sources, and state; name the source PR/revision in the Wiki commit and report any synchronization blocked by access.
-
-There is no automatic synchronization job. Wiki edits publish directly with their own Git history, separately from code PRs. Keep credentials, real memory records, database/WAL files, exports, and personal operations details out of public documentation. Report vulnerabilities through [SECURITY.md](https://github.com/TencentCloud/octop-memory/blob/main/SECURITY.md).
-
-Sources: [develop AGENTS](https://github.com/TencentCloud/octop-memory/blob/develop/AGENTS.md), [contribution guide](https://github.com/TencentCloud/octop-memory/blob/develop/CONTRIBUTING.md), [test matrix](https://github.com/TencentCloud/octop-memory/blob/develop/docs/agent/TEST_MATRIX.md), and [PR #41 policy update](https://github.com/TencentCloud/octop-memory/pull/41). Runtime baseline: v1.0.3; see [Development status](Development-Status) for pending changes.
+| `PROJECT_MAP.md` | Module entry points, call chains, data & config flows |
+| `DECISIONS.md` | Stable ADR numbers, design tradeoffs, supersession |
+| `TEST_MATRIX.md` | Focused verification commands & optional environments |
+| `KNOWN_RISKS.md` | Unresolved limits, triggers, and mitigations |
+| `GLOSSARY.md` | Shared terms and naming boundaries |
+| `README_AUDIT.md` | Public claims verified against implementation |
+| `HANDOFF.md` | Continuing code work, acceptance criteria, next steps |

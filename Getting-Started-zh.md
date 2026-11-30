@@ -1,16 +1,23 @@
 # 快速开始
 
-[English](Getting-Started) · [首页](Home) · [架构与三仓分工](Architecture-zh) · [共建与验证](Contributing-zh)
+[English](Getting-Started) · [首页](Home) · [MCP 与终端接入](MCP-and-Clients-zh) · [常见问题](FAQ-zh) · [共建与验证](Contributing-zh)
 
-## 从独立记忆库开始
+按你的使用方式选择一条最短上手路径（基于 **`v1.0.7+`**）：
 
-需要 Python 3.12+ 和支持 FTS5 的 SQLite。核心运行时没有第三方依赖，手动保存与关键词召回不需要 LLM。
+- **路径 A（Python 库嵌入）：** 零第三方依赖，在自己的 Python Agent 里直接使用持久化记忆。
+- **路径 B（独立 HTTP MCP 服务）：** 一行命令让 Claude Code、Cursor、Codex、Kiro、DSH 等客户端共享同一份本地记忆空间。
+
+---
+
+## 路径 A：Python 零依赖起步
+
+需要 **Python 3.12+** 和支持 FTS5 的 SQLite。手动保存与词法召回不需要 LLM，也不需要任何第三方运行依赖。
 
 ```bash
 pip install octop-memory
 ```
 
-在临时工作目录运行，示例会创建 `demo.sqlite`：
+在临时目录运行（会创建 `./demo.sqlite`）：
 
 ```python
 from octop_memory import Memory, MemoryService
@@ -19,7 +26,7 @@ memory = Memory(
     namespace="demo",
     backend_config={"db_path": "./demo.sqlite"},
 )
-memory.store("User prefers Python for backend services", topic="preferences")
+memory.store("User prefers Python for backend services", topic="preferences", kind="Preference")
 
 for node in memory.recall("Python"):
     print(node.content)
@@ -28,43 +35,63 @@ result = MemoryService(memory).recall("Python")
 print(result.rendered)
 ```
 
-这个最小 FTS 示例应查询已保存文本中的词。`Memory.recall()` 返回引用事实的树叶节点；`Memory.search()` 搜索归档聊天消息；`MemoryService.recall()` 通过来源选择、排序、去重和预算生成提示词上下文。三者的契约不同。
+三个核心接口的边界：
+- `Memory.store(..., kind=...)` 支持 `"Fact"`、`"Preference"`、`"Decision"`、`"Task"`（默认 `"Fact"`，不调用模型）。
+- `Memory.recall()` 返回引用权威 `AtomCard` 的记忆树叶节点。
+- `Memory.search()` 搜索归档对话消息与原始记录。
+- `MemoryService.recall()` 完成来源筛选、排序、去重与 Token 预算控制，直接产出可注入提示词的上下文。
 
-## 选择集成方式
+---
 
-| 宿主 | 入口 | 宿主需要提供 |
+## 路径 B：独立 HTTP MCP 服务，让多个编码终端共享记忆（`v1.0.7+`）
+
+安装 `[server]` 扩展，创建隔离空间、签发按终端独立的 Token 并启动服务：
+
+```bash
+pip install "octop-memory[server]"
+
+octop-memory space create my-project --backend sqlite
+octop-memory token create --space my-project --name claude-code --scope read,write
+octop-memory serve --host 127.0.0.1 --port 8790
+```
+
+一行命令为 **Claude Code / Codex / Cursor / Kiro / DSH** 安装自动召回与会话上报 hooks：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/TencentCloud/octop-memory/main/plugins/harness/install.sh \
+  | sh -s -- --url http://127.0.0.1:8790/mcp/ --token omcp_…
+```
+
+Windows PowerShell 安装、手动 Streamable HTTP MCP JSON 配置（含 Windsurf / Cline）及 OpenClaw / Hermes 接入详见 [MCP 与终端接入](MCP-and-Clients-zh)。
+
+---
+
+## 集成方式速览
+
+| 宿主 | 接入入口 | 宿主需要负责 |
 |---|---|---|
-| Python 应用 | `Memory` + `MemoryService` | 身份映射、LLM 实现、调用时机、后台任务、资源生命周期 |
-| 其他语言／独立进程 | stdio `octopmemory-bridge` | 按行 JSON-RPC、进程生命周期、配置 |
-| OpenClaw | `@octop-memory/openclaw` | 插件注册、memory slot、hooks、模型配置 |
-| Hermes | `plugins/hermes/octopmemory` | provider 选择，并安装到 Hermes 实际使用的 Python 环境 |
-| 编码终端 | `plugins/harness`（`octop-memory-harness`） | Claude Code、Codex、Cursor、Kiro、DSH 的 hook，调用 Octop memory MCP。[PR #47](https://github.com/TencentCloud/octop-memory/pull/47) 已合入 develop，尚未进入 `main` |
-| Octop | `octop-harness` 集成及 Octop 管理 API | 产品配置、权限、HTTP/UI、Agent 生命周期 |
+| Python 应用 | `Memory` + `MemoryService` | 身份映射、LLM 实现、提炼调度与资源生命周期 |
+| 其他语言 / 独立进程 | stdio `octopmemory-bridge` | 按行 JSON-RPC、子进程管理与配置 |
+| 编码终端 / MCP 客户端 | `octop-memory serve` + `plugins/harness` | 空间与 Token 管理、终端 hooks 或 MCP JSON 配置 |
+| OpenClaw | `@octop-memory/openclaw` | 插件注册、memory slot、hooks 与模型配置 |
+| Hermes | `plugins/hermes/octopmemory` | provider 选择并安装至 Hermes 运行时 Python 环境 |
+| Octop | `octop-harness` + Octop 管理 API | 产品配置、权限、人审台 UI 与 Agent 生命周期 |
 
-安装模型依赖不会自动开始提炼。必须配置可用 LLM，并由宿主实际触发提炼。Python 的 `MemoryService.extract()` 是同步方法，应在回复链路外调度；除了传输错误，也要检查 `failure_reason` 和各阶段结果。
+> **关于自动提炼：** 仅安装依赖不会自动启动模型提炼，需配置可用 LLM 并由宿主触发。`MemoryService.extract()` 是同步方法，应在用户回复链路之外调度，并检查返回的 `failure_reason`。OpenClaw 配好 `llm.endpoint` 与提炼开关后可在采集后触发提炼；Hermes 当前 `sync_turn()` 仅采集原始事件。
 
-OpenClaw 在 hook、提炼开关和 `llm.endpoint` 均配置后，可以在采集后触发提炼。当前 Hermes provider 的 `sync_turn()` 只采集原始事件，不调用提炼；Hermes 的 `profile` 也不会展开 OpenClaw 的 TypeScript profile 默认策略。
+---
 
-详细命令、配置字段、排障与更名迁移见 develop 分支的[中文集成指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md)与[英文版](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md)。PR #40 已将这些指南合入 develop；已安装版本应核对对应版本文档。[开发状态](Development-Status-zh)区分待合入的召回改动与已发布行为。
+## 可选依赖
 
-## 存储与可选能力
-
-| 安装项 | 能力 |
+| 安装命令 | 用途 |
 |---|---|
-| `octop-memory` | SQLite 核心与 JSON-RPC bridge |
-| `octop-memory[cli]` | CLI 与 OpenClaw 配置命令 |
-| `octop-memory[postgres]` | PostgreSQL 记忆后端 |
+| `octop-memory` | SQLite + FTS5 核心与 stdio JSON-RPC bridge（0 运行依赖） |
+| `octop-memory[cli]` | CLI 命令行与 OpenClaw 配置命令 |
+| `octop-memory[server]` | 独立 HTTP MCP 记忆服务（`octop-memory serve`、空间、Token、管理 API） |
+| `octop-memory[postgres]` | PostgreSQL 记忆存储后端 |
 | `octop-memory[langgraph]` | SQLite LangGraph checkpointer |
 | `octop-memory[langgraph-postgres]` | PostgreSQL LangGraph checkpointer |
 
-显式选择 namespace 与数据库位置，数据库凭据放在部署配置中。记忆 namespace 与 LangGraph 的 `checkpoint_ns` 是不同的标识。
+可选向量检索（`Chroma` / `Qdrant`）目前为实验性可选接口且默认关闭，详情见 [常见问题与排错](FAQ-zh) 与 [开发状态与待解决问题](Development-Status-zh)。
 
-Chroma/Qdrant 适配器是可选索引，不能代替 SQLite/PostgreSQL；当前测试使用 fake/mock，尚未验证真实向量服务兼容性。Dashboard 当前需要源码检出，相关模块没有包含在 wheel 中。
-
-可迁移的 `.hmpkg` 包含记忆数据，与运行时数据库一样不要提交到源码仓库。旧安装应遵循集成指南的迁移步骤；安装新包不会自动移动旧数据与配置。
-
-## 验证完整链路
-
-使用合成测试对话，核对实际配置的 namespace 与数据库。依次验证采集、提炼及 Candidate/Atom 结果、工具搜索与读取，以及模型提示词中是否实际注入记忆。doctor/probe 成功或搜索命中，不能单独证明 Agent 已经获得记忆。
-
-依据：[已发布中文 README](https://github.com/TencentCloud/octop-memory/blob/main/README_CN.md)、[公开 API 示例](https://github.com/TencentCloud/octop-memory/blob/main/examples/basic_usage.py)、[v1.0.3 Service](https://github.com/TencentCloud/octop-memory/blob/dccc47c91ae26c39c7aec24052443e6ebc73c1f6/src/octop_memory/service.py)及 [develop 集成指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md)。运行时基线为 v1.0.3；PR #40 已合入 develop，PR #41 仍待合入。
+完整集成契约以主仓库文档为准：[中文集成指南](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations_CN.md) · [English](https://github.com/TencentCloud/octop-memory/blob/main/docs/integrations.md)。
