@@ -2,7 +2,19 @@
 
 [English](Development-Status) · [首页](Home) · [架构与三仓分工](Architecture-zh) · [共建与验证](Contributing-zh)
 
-已发布运行时基线为 **v1.0.3**。下列问题与计划对照仓库的版本化问题、交接与风险记录维护。PR 检查通过不代表已合并或发布。
+## 已合入 `develop`
+
+[#140](https://github.com/TencentCloud/octop-memory/pull/140) ([f2208aa](https://github.com/TencentCloud/octop-memory/commit/f2208aa7f8cfe25802ef3b91b72c4a47a8267b13)) 更新了单人记忆复核流程。Codex 提议更改已保存的值时需要人工批准。审核期间如果证据发生变化，请重新打开草稿。系统会保留旧值，直到审核人确认唯一且仍然有效的替换目标。
+
+自动召回仍只使用正式记忆。宿主获得历史查证授权后，可调用 Python 的 `MemoryService.recall`，传入当前会话标识并设置 `include_evidence=True`，最多补充一条标明不可信的原文。默认的 `fallback` 策略只在没有选中正式记忆时补充原文。撤回限制会延续到清理后保留的直接回复。旧库缺少记录时无法还原全部排除关系，详见[接入指南](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations_CN.md#候选记忆的证据)。中文冲突误报仍需更多原始样例，继续由 [Issue #109](https://github.com/TencentCloud/octop-memory/issues/109) 跟踪。
+
+[#96](https://github.com/TencentCloud/octop-memory/pull/96) ([7c22a43](https://github.com/TencentCloud/octop-memory/commit/7c22a435b99d34da2bfceed7288984bfc53b9ddb)) 增加双语 PR 模板、[开发容器](https://github.com/TencentCloud/octop-memory/blob/develop/.devcontainer/devcontainer.json) 和[终端接入指南](https://github.com/TencentCloud/octop-memory/blob/develop/plugins/harness/README_CN.md)。首次提交欢迎语与合并致谢根据 PR 标题决定中英文顺序。
+
+以上记录说明开发分支进度，安装包版本请查阅[发布记录](https://github.com/TencentCloud/octop-memory/releases)。
+
+## 早期开发记录
+
+以下记录以 **v1.0.3** 为当时的发布基线，保留各项改动当时的待办。
 
 ## 终端客户端安装器
 

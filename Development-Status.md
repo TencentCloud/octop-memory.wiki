@@ -2,7 +2,19 @@
 
 [中文](Development-Status-zh) · [Home](Home) · [Architecture](Architecture) · [Contributing](Contributing)
 
-The released runtime baseline is **v1.0.3**. Track changes below against the repository's versioned issue, handoff, and risk records. A passing PR is not a merged or published fix.
+## On `develop`
+
+[#140](https://github.com/TencentCloud/octop-memory/pull/140) ([f2208aa](https://github.com/TencentCloud/octop-memory/commit/f2208aa7f8cfe25802ef3b91b72c4a47a8267b13)) updates single-user memory review. Codex proposals that change a saved value require approval. Reopen a draft if its evidence changed while you were reviewing it. The previous value stays active until a reviewer confirms a unique, eligible target.
+
+Automatic recall still uses verified facts only. For an authorized history lookup, Python callers can pass `include_evidence=True` and the current conversation IDs to `MemoryService.recall`. At most one untrusted quotation can appear. With the default `fallback` policy, it appears only when no facts were selected. A withdrawal also covers linked replies that survive cleanup. Older archives may lack the records needed to reconstruct exclusions. See the [integration guide](https://github.com/TencentCloud/octop-memory/blob/develop/docs/integrations.md#candidate-evidence). [Issue #109](https://github.com/TencentCloud/octop-memory/issues/109) remains open for additional examples of false conflicts.
+
+[#96](https://github.com/TencentCloud/octop-memory/pull/96) ([7c22a43](https://github.com/TencentCloud/octop-memory/commit/7c22a435b99d34da2bfceed7288984bfc53b9ddb)) adds the bilingual pull request template, a [Dev Container](https://github.com/TencentCloud/octop-memory/blob/develop/.devcontainer/devcontainer.json) and [terminal setup instructions](https://github.com/TencentCloud/octop-memory/blob/develop/plugins/harness/README.md). Welcome messages and merge acknowledgements use the PR title to choose which language appears first.
+
+These changes are on the integration branch. Check [releases](https://github.com/TencentCloud/octop-memory/releases) for package availability.
+
+## Earlier development notes
+
+The earlier notes below used **v1.0.3** as their release baseline. They record what was open at the time of each change.
 
 ## Terminal client installer
 

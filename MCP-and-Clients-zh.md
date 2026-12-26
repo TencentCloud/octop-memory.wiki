@@ -59,6 +59,8 @@ irm https://raw.githubusercontent.com/TencentCloud/octop-memory/main/plugins/har
 - 加 `--project /path/to/repo` 可仅对单个仓库注册；
 - 查看实时日志验证生效：`tail -f ~/.claude/hooks-events/octop-hook.log`（提问前出现 `hits=… http=200`，回合结束出现 `imported=N http=200`）。
 
+`develop` 的[终端指南](https://github.com/TencentCloud/octop-memory/blob/develop/plugins/harness/README_CN.md)还介绍了如何通过 Antigravity 的 MCP 主动搜索和回读。Codex 自提取和 Octop 代提取都需要人工批准后才能替换已有记忆。详见 [#96](https://github.com/TencentCloud/octop-memory/pull/96) 和 [#140](https://github.com/TencentCloud/octop-memory/pull/140)。
+
 ---
 
 ## 3. 通用 Streamable HTTP MCP 手动配置

@@ -59,6 +59,8 @@ Tips:
 - Use `--project /path/to/repo` to scope registration to a single repository.
 - Check live hook logs: `tail -f ~/.claude/hooks-events/octop-hook.log` (`hits=… http=200` on prompt recall, `imported=N http=200` on stop capture).
 
+On `develop`, the [terminal guide](https://github.com/TencentCloud/octop-memory/blob/develop/plugins/harness/README.md) also covers explicit MCP search and readback with Antigravity. In both Codex review modes, a proposed replacement waits for approval. See [#96](https://github.com/TencentCloud/octop-memory/pull/96) and [#140](https://github.com/TencentCloud/octop-memory/pull/140).
+
 ---
 
 ## 3. Manual Streamable HTTP MCP config (generic clients)
